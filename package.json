@@ -1,0 +1,108 @@
+{
+  "name": "dsh-sticky-notes",
+  "version": "0.1.0",
+  "description": "A DeepSeek Harness plugin that shows shareable sticky-note tips for AI-assisted Git and gh collaboration in the chat panel, stored locally.",
+  "icon": "icon.svg",
+  "author": "Zephyruston",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Zephyruston/dsh-sticky-notes.git"
+  },
+  "homepage": "https://github.com/Zephyruston/dsh-sticky-notes#readme",
+  "bugs": {
+    "url": "https://github.com/Zephyruston/dsh-sticky-notes/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=24.9.0",
+    "dsh": ">=0.3.0-alpha.1 <0.4.0 || >=0.4.0-alpha.1 <0.5.0"
+  },
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "icon.svg",
+    "locale/*.json",
+    "lib/index.js",
+    "lib/index.d.ts",
+    "lib/client.js",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsdown && node scripts/check-artifacts.mjs",
+    "watch": "node scripts/run-bash.mjs scripts/watch.sh",
+    "web": "node scripts/run-bash.mjs scripts/web.sh",
+    "register": "node scripts/run-bash.mjs scripts/register.sh",
+    "sandbox": "bash scripts/dev-sandbox.sh",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "typecheck": "tsc --noEmit -p tsconfig.tests.json --incremental",
+    "duplication": "jscpd --config .jscpd.json src",
+    "publint": "publint",
+    "test": "vitest run --coverage",
+    "check": "node scripts/run-bash.mjs scripts/check.sh",
+    "template:check": "node scripts/template-check.mjs",
+    "release": "node scripts/run-bash.mjs scripts/publish.sh",
+    "prepare": "lefthook install || true && tsdown",
+    "prepack": "tsdown && node scripts/check-artifacts.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": []
+    }
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "cordis",
+    "dsh-plugin",
+    "sticky-notes",
+    "tips"
+  ],
+  "license": "MIT",
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "~4.2.0 || ~4.3.0",
+    "@deepseek-ai/dsh-host-webserver": ">=0.3.0-alpha.1 <0.4.0 || >=0.4.0-alpha.1 <0.5.0",
+    "@deepseek-ai/dsh-tools": ">=0.3.0-alpha.1 <0.4.0 || >=0.4.0-alpha.1 <0.5.0"
+  },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "4.3.0",
+    "@deepseek-ai/dsh-host-webserver": "0.4.0-rc.2",
+    "@deepseek-ai/dsh-tools": "0.4.0-rc.2",
+    "@types/node": "^24.10.1",
+    "@types/react": "^18.3.31",
+    "@types/react-dom": "^18.3.7",
+    "@stylistic/eslint-plugin": "^5.10.0",
+    "@types/semver": "^7.7.0",
+    "@vitest/coverage-v8": "^5.1.0",
+    "eslint-plugin-sonarjs": "^4.2.2",
+    "istanbul-lib-report": "^3.0.1",
+    "jscpd": "^4.0.5",
+    "jsdom": "^30.1.3",
+    "publint": "^0.3.8",
+    "semver": "^7.7.0",
+    "lefthook": "^2.1.12",
+    "oxlint": "1.85.0",
+    "oxlint-tsgolint": "7.0.2003",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tsdown": "0.23.7",
+    "typescript": "~7.0.2",
+    "vitest": "^5.1.0"
+  },
+  "packageManager": "pnpm@12.18.0"
+}

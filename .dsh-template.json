@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "template": "single",
+  "templateDir": "single-package",
+  "source": {
+    "repository": "https://github.com/Zephyruston/dsh-plugin-template.git",
+    "baseCommit": "f7ece7f2aab2e011c74f74e336f27b9917185e9f",
+    "baseTag": "dsh-v0.4.0-rc.2",
+    "dirty": false
+  },
+  "generatedAt": "2026-12-30T11:31:18.005Z",
+  "replacements": [
+    {
+      "from": "dsh-plugin-template-monorepo",
+      "to": "dsh-sticky-notes"
+    },
+    {
+      "from": "dsh-plugin-template-host",
+      "to": "dsh-sticky-notes-host"
+    },
+    {
+      "from": "dsh-plugin-template-panel",
+      "to": "dsh-sticky-notes-panel"
+    },
+    {
+      "from": "dsh-plugin-template",
+      "to": "dsh-sticky-notes"
+    },
+    {
+      "from": "template_greet",
+      "to": "sticky_notes_greet"
+    },
+    {
+      "from": "template-host",
+      "to": "dsh-sticky-notes-host"
+    },
+    {
+      "from": "template-panel",
+      "to": "dsh-sticky-notes-panel"
+    },
+    {
+      "from": "Zephyruston",
+      "to": "Zephyruston"
+    }
+  ],
+  "skills": {
+    "dsh-plugin-dev": "46e3285b4ec07dbc61ac599b06c6f12d0c4e651989bbafb93dabd82c05763037",
+    "dsh-plugin-publish": "4510679ba2efaf0d6acae13ebdb79b2d8b0e37e2975f1ec42e930def70c4e7fe",
+    "dsh-plugin-quality": "607d8612aeeb27dbaa37c0d4c2c1ff1c7d0b0f5d9ab279a444d66daaf1a6e5b5"
+  }
+}
