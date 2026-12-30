@@ -37,7 +37,7 @@
 
 - DeepSeek Harness (dsh):支持 `>=0.3.0-alpha.1 <0.4.0` 与 `>=0.4.0-alpha.1 <0.5.0` 两条版本线(见 [compatibility.json](compatibility.json)),需要 dsh CLI(`@deepseek-ai/dsh`)或 DeepSeek Harness Desktop
 - Node.js ≥ 24.9(见 `package.json` 的 `engines.node`)
-- 本地开发需要 pnpm(`packageManager` 为 `pnpm@12.18.0`)
+- 本地开发需要 pnpm(`packageManager` 为 `pnpm@12.31.0`)
 
 ## 安装
 
@@ -64,6 +64,7 @@ web:
 pnpm install
 pnpm run register web   # dsh plugin --profile web add .
 pnpm run web            # dsh web --no-open
+pnpm run unregister web # 卸载本地注册并清理依赖、bundle 选择、锁文件与配置覆盖
 ```
 
 桌面端使用同一份产物,不需要单独构建。先打开过一次 DeepSeek Harness Desktop 并完全退出:
@@ -74,7 +75,7 @@ pnpm run register desktop   # 用 Desktop 自带的 dsh 命令装进 desktop pro
 # 然后重新打开 DeepSeek Harness Desktop
 ```
 
-`register desktop` 要求 `dsh` 是 Desktop 安装的命令(菜单 **Manage dsh Command…**;Linux AppImage 首次提示会把命令装到 `~/.local/bin/dsh`,也可用 `DSH_DESKTOP_BIN` 指定);npm 安装的 `dsh` 会拒绝操作 `desktop` profile。不用 CLI 时,可在 Desktop 的 **Plugins → Add plugin** 填仓库绝对路径(先 `pnpm build`)。
+`register desktop` 要求 `dsh` 是 Desktop 安装的命令(菜单 **Manage dsh Command…**;Linux AppImage 首次提示会把命令装到 `~/.local/bin/dsh`,也可用 `DSH_DESKTOP_BIN` 指定);npm 安装的 `dsh` 会拒绝操作 `desktop` profile。不用 CLI 时,可在 Desktop 的 **Plugins → Add plugin** 填仓库绝对路径(先 `pnpm build`)。卸载用 `pnpm run unregister desktop`(Desktop 完全退出后)。
 
 ## 使用
 
@@ -135,7 +136,7 @@ src/host/       # host 侧:Cordis 插件、DeckStore(JSON 文件)、StickyServic
 src/client/     # 浏览器端:locale 词典、conversation.input.dock 便签 HUD、host 同步、localStorage/导入导出
 src/shared/     # 双端共享:便签数据模型与分类、中英文默认贴士、导入解析/校验
 tests/          # host / client / shared / compat 测试
-scripts/        # check / register / web / watch / sandbox / publish 等脚本
+scripts/        # check / register / unregister / web / watch / sandbox / publish 等脚本
 locale/         # 插件元信息(zh/en)
 .agents/skills/ # 开发、发布、质量 skill
 ```
