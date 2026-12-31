@@ -165,7 +165,7 @@ export function useHudDrag(): HudDrag {
 
   const shouldActivatePill = useCallback((): boolean => {
     const drag = dragRef.current
-    return drag === null || !drag.moved
+    return drag !== null && drag.mode === 'pill' && !drag.moved
   }, [])
 
   return { anchorRef, rootRef, position, onPointerDown, shouldActivatePill, resetPosition }

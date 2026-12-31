@@ -11,6 +11,7 @@ import {
   type Note,
 } from '../../src/shared/notes'
 import { StickyHud, type LocaleSnapshotLike } from '../../src/client/sticky-hud'
+import { HUD_MAX_HEIGHT_VAR, HUD_MIN_HEIGHT, HUD_VIEWPORT_MARGIN } from '../../src/client/position'
 import { ensureStyles } from '../../src/client/styles'
 import {
   assert as ok,
@@ -88,6 +89,14 @@ test('ensureStyles injects the stylesheet once', () => {
   ensureStyles()
   ensureStyles()
   assert.equal(document.querySelectorAll('style[data-plugin-css="dsh-sticky-notes"]').length, 1)
+})
+
+test('ensureStyles keeps the card readable in short viewports', () => {
+  ensureStyles()
+  const css = document.querySelector('style[data-plugin-css="dsh-sticky-notes"]')?.textContent ?? ''
+  assert.ok(css.includes(
+    `max-height: min(540px, max(62vh, ${HUD_MIN_HEIGHT}px), calc(100vh - ${HUD_VIEWPORT_MARGIN * 2}px), var(${HUD_MAX_HEIGHT_VAR}, 100vh))`,
+  ))
 })
 
 test('renders the HUD immediately on mount', async () => {

@@ -27,6 +27,7 @@ export interface HudGeometry {
 export const HUD_VIEWPORT_MARGIN = 8
 export const HUD_ANCHOR_INSET = 16
 export const HUD_ANCHOR_GAP = 12
+export const HUD_MIN_HEIGHT = 180
 export const HUD_MAX_HEIGHT_VAR = '--dsh-sticky-notes-max-height'
 
 export function clampPosition(position: HudPosition, size: HudSize, viewport: HudSize): HudPosition {
@@ -86,24 +87,26 @@ export function syncHudGeometry(root: HTMLElement | null, anchor: HTMLElement | 
   const seat = anchor?.closest<HTMLElement>('[data-composer-seat]') ?? null
   const seatRect = seat?.getBoundingClientRect() ?? null
   const obstacle = seatRect !== null && seatRect.width > 0 && seatRect.height > 0 ? toRect(seatRect) : null
-  applyHeightCap(root, obstacle)
+  const inputRect = anchorRect !== null && anchorRect.width > 0 ? toRect(anchorRect) : null
+  const capTop = obstacle === null ? null : Math.max(obstacle.top, inputRect?.top ?? obstacle.top)
+  applyHeightCap(root, capTop)
   const rootRect = root?.getBoundingClientRect()
   return {
     size: { width: rootRect?.width ?? 0, height: rootRect?.height ?? 0 },
     viewport: { width: window.innerWidth, height: window.innerHeight },
-    anchor: anchorRect !== null && anchorRect.width > 0 ? toRect(anchorRect) : null,
+    anchor: inputRect,
     obstacle,
   }
 }
 
-export function applyHeightCap(root: HTMLElement | null, obstacle: HudRect | null): void {
+export function applyHeightCap(root: HTMLElement | null, capTop: number | null): void {
   if (root === null) return
-  if (obstacle === null) {
+  if (capTop === null) {
     root.style.removeProperty(HUD_MAX_HEIGHT_VAR)
     return
   }
-  const available = Math.max(0, obstacle.top - HUD_ANCHOR_GAP - HUD_VIEWPORT_MARGIN)
-  root.style.setProperty(HUD_MAX_HEIGHT_VAR, `${available}px`)
+  const available = Math.max(0, capTop - HUD_ANCHOR_GAP - HUD_VIEWPORT_MARGIN)
+  root.style.setProperty(HUD_MAX_HEIGHT_VAR, `${Math.max(available, HUD_MIN_HEIGHT)}px`)
 }
 
 export function observeTargets(root: HTMLElement | null, anchor: HTMLElement | null): HTMLElement[] {

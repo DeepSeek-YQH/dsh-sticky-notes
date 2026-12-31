@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { act } from 'react'
 import { test, vi } from 'vitest'
 import { POSITION_STORAGE_KEY } from '../../src/shared/notes'
+import { HUD_MAX_HEIGHT_VAR, HUD_MIN_HEIGHT } from '../../src/client/position'
 import { StickyHud, type LocaleSnapshotLike } from '../../src/client/sticky-hud'
 import {
   assert as ok,
@@ -225,6 +226,9 @@ test('the collapsed pill drags without expanding and still clicks to expand', as
     await pointer(pill, 'pointerup', { button: 2 })
     assert.equal(query(m.container, '.dsh-sticky-notes-card'), null)
     await pointer(pill, 'pointerup', { button: 0 })
+    assert.equal(query(m.container, '.dsh-sticky-notes-card'), null)
+    await pointer(pill, 'pointerdown', { button: 0 })
+    await pointer(pill, 'pointerup', { button: 0 })
     assert.notEqual(query(m.container, '.dsh-sticky-notes-card'), null)
     await click(buttonByText(m.container, 'Minimize'))
     pill = query(m.container, '.dsh-sticky-notes-pill')
@@ -247,6 +251,53 @@ test('the collapsed pill drags without expanding and still clicks to expand', as
     ok(pill !== null)
     await click(pill)
     assert.notEqual(query(m.container, '.dsh-sticky-notes-card'), null)
+  } finally {
+    restore()
+    await m.unmount()
+    host.remove()
+  }
+})
+
+test('expands the collapsed pill and caps the card above the composer input in a short viewport', async () => {
+  const stubs = {
+    root: { width: 360, height: 26 },
+    anchor: { left: 300, top: 131, width: 700, height: 0 },
+    seat: { left: 300, top: 31, width: 700, height: 248 },
+  }
+  const restore = stubRects(stubs)
+  const { host, mounted: m } = await mountInSeat()
+  try {
+    await click(buttonByText(m.container, 'Minimize'))
+    const pill = query(m.container, '.dsh-sticky-notes-pill')
+    ok(pill !== null)
+    await click(pill)
+    assert.notEqual(query(m.container, '.dsh-sticky-notes-card'), null)
+    const root = query(m.container, '.dsh-sticky-notes-root')
+    ok(root instanceof HTMLElement)
+    assert.equal(root.style.getPropertyValue(HUD_MAX_HEIGHT_VAR), `${HUD_MIN_HEIGHT}px`)
+  } finally {
+    restore()
+    await m.unmount()
+    host.remove()
+  }
+})
+
+test('caps the expanded card above the composer input instead of the hero', async () => {
+  const stubs = {
+    root: { width: 360, height: 200 },
+    anchor: { left: 300, top: 300, width: 700, height: 0 },
+    seat: { left: 300, top: 31, width: 700, height: 248 },
+  }
+  const restore = stubRects(stubs)
+  const { host, mounted: m } = await mountInSeat()
+  try {
+    await click(buttonByText(m.container, 'Minimize'))
+    const pill = query(m.container, '.dsh-sticky-notes-pill')
+    ok(pill !== null)
+    await click(pill)
+    const root = query(m.container, '.dsh-sticky-notes-root')
+    ok(root instanceof HTMLElement)
+    assert.equal(root.style.getPropertyValue(HUD_MAX_HEIGHT_VAR), '280px')
   } finally {
     restore()
     await m.unmount()

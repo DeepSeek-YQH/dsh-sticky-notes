@@ -1,4 +1,4 @@
-import { HUD_MAX_HEIGHT_VAR } from './position'
+import { HUD_MAX_HEIGHT_VAR, HUD_MIN_HEIGHT, HUD_VIEWPORT_MARGIN } from './position'
 
 export const STYLES = `
 .dsh-sticky-notes-anchor {
@@ -24,7 +24,7 @@ export const STYLES = `
 .dsh-sticky-notes-card {
   box-sizing: border-box;
   width: min(360px, calc(100vw - 32px));
-  max-height: min(62vh, 540px, var(${HUD_MAX_HEIGHT_VAR}, 100vh));
+  max-height: min(540px, max(62vh, ${HUD_MIN_HEIGHT}px), calc(100vh - ${HUD_VIEWPORT_MARGIN * 2}px), var(${HUD_MAX_HEIGHT_VAR}, 100vh));
   display: flex;
   flex-direction: column;
   gap: 10px;

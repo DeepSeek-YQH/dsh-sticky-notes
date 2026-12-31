@@ -6,6 +6,7 @@ import {
   clampPosition,
   defaultPosition,
   HUD_MAX_HEIGHT_VAR,
+  HUD_MIN_HEIGHT,
   observeTargets,
   resolveHudPosition,
   syncHudGeometry,
@@ -61,15 +62,15 @@ test('resolveHudPosition uses the stored position when present and the default o
   assert.deepEqual(resolveHudPosition({ x: 500, y: 500 }, SIZE, VIEWPORT, null, OBSTACLE), { x: 500, y: 388 })
 })
 
-test('applyHeightCap reserves the space above the composer seat', () => {
+test('applyHeightCap reserves the space above the composer input', () => {
   const root = document.createElement('div')
-  applyHeightCap(root, OBSTACLE)
+  applyHeightCap(root, OBSTACLE.top)
   assert.equal(root.style.getPropertyValue(HUD_MAX_HEIGHT_VAR), '580px')
   applyHeightCap(root, null)
   assert.equal(root.style.getPropertyValue(HUD_MAX_HEIGHT_VAR), '')
-  applyHeightCap(root, { left: 0, top: 10, right: 100, bottom: 200, width: 100, height: 190 })
-  assert.equal(root.style.getPropertyValue(HUD_MAX_HEIGHT_VAR), '0px')
-  applyHeightCap(null, OBSTACLE)
+  applyHeightCap(root, 10)
+  assert.equal(root.style.getPropertyValue(HUD_MAX_HEIGHT_VAR), `${HUD_MIN_HEIGHT}px`)
+  applyHeightCap(null, OBSTACLE.top)
 })
 
 test('syncHudGeometry reads the root, anchor, and composer seat rects', () => {
@@ -137,6 +138,48 @@ test('syncHudGeometry leaves the obstacle empty when the anchor has no composer 
   } finally {
     root.remove()
     anchor.remove()
+  }
+})
+
+test('syncHudGeometry caps the HUD to the input area instead of the whole composer seat', () => {
+  const seat = document.createElement('div')
+  seat.setAttribute('data-composer-seat', '')
+  const anchor = document.createElement('span')
+  seat.appendChild(anchor)
+  const root = document.createElement('div')
+  document.body.append(root, seat)
+  try {
+    root.getBoundingClientRect = () => rect({ width: 360, height: 200 })
+    anchor.getBoundingClientRect = () => rect({ left: 300, top: 300, width: 700, height: 0 })
+    seat.getBoundingClientRect = () => rect({ left: 300, top: 100, width: 700, height: 248 })
+    const geometry = syncHudGeometry(root, anchor)
+    assert.equal(root.style.getPropertyValue(HUD_MAX_HEIGHT_VAR), '280px')
+    assert.equal(geometry.obstacle?.top, 100)
+    assert.equal(geometry.anchor?.top, 300)
+  } finally {
+    root.remove()
+    seat.remove()
+  }
+})
+
+test('syncHudGeometry falls back to the composer seat when the anchor has no width', () => {
+  const seat = document.createElement('div')
+  seat.setAttribute('data-composer-seat', '')
+  const anchor = document.createElement('span')
+  seat.appendChild(anchor)
+  const root = document.createElement('div')
+  document.body.append(root, seat)
+  try {
+    root.getBoundingClientRect = () => rect({ width: 360, height: 200 })
+    anchor.getBoundingClientRect = () => rect({ left: 0, top: 0, width: 0, height: 0 })
+    seat.getBoundingClientRect = () => rect({ left: 300, top: 600, width: 700, height: 150 })
+    const geometry = syncHudGeometry(root, anchor)
+    assert.equal(root.style.getPropertyValue(HUD_MAX_HEIGHT_VAR), '580px')
+    assert.equal(geometry.anchor, null)
+    assert.equal(geometry.obstacle?.top, 600)
+  } finally {
+    root.remove()
+    seat.remove()
   }
 })
 
