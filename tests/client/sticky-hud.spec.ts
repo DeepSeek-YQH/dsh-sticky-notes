@@ -10,13 +10,14 @@ import {
   serializeDeck,
   type Note,
 } from '../../src/shared/notes'
-import { StickyHud, type LocaleSnapshotLike, type SessionSnapshotLike } from '../../src/client/sticky-hud'
+import { StickyHud, type LocaleSnapshotLike } from '../../src/client/sticky-hud'
 import { ensureStyles } from '../../src/client/styles'
 import {
   assert as ok,
   chooseFile,
   click,
   createElement,
+  InlinePortal,
   mount,
   query,
   selectorOf,
@@ -31,13 +32,12 @@ const EN_TOTAL = EN_NOTES.length
 const EN_GIT = EN_NOTES.filter(note => note.category === 'git').length
 const EN_GITHUB = EN_NOTES.filter(note => note.category === 'github').length
 
-function hud(options: { locale?: string; blank?: boolean; api?: TestApi } = {}) {
+function hud(options: { locale?: string; api?: TestApi } = {}) {
   const locale = options.locale ?? 'en'
-  const blank = options.blank ?? false
   return createElement(StickyHud, {
     t: testTranslator(),
     useLocale: selectorOf<LocaleSnapshotLike>({ active: locale }),
-    useSession: selectorOf<SessionSnapshotLike>({ blank }),
+    useDocumentPortal: () => InlinePortal,
     api: options.api ?? new TestApi(),
   })
 }
@@ -90,13 +90,10 @@ test('ensureStyles injects the stylesheet once', () => {
   assert.equal(document.querySelectorAll('style[data-plugin-css="dsh-sticky-notes"]').length, 1)
 })
 
-test('hides while the session is blank and returns once a chat starts', async () => {
-  const m = await mount(hud({ blank: true }))
-  assert.equal(query(m.container, '.dsh-sticky-notes-root'), null)
-  await m.rerender(hud())
+test('renders the HUD immediately on mount', async () => {
+  const m = await mount(hud())
   assert.notEqual(query(m.container, '.dsh-sticky-notes-root'), null)
-  await m.rerender(hud({ blank: true }))
-  assert.equal(query(m.container, '.dsh-sticky-notes-root'), null)
+  assert.equal(query(m.container, '.dsh-sticky-notes-anchor')?.getAttribute('aria-hidden'), 'true')
   await m.unmount()
 })
 
